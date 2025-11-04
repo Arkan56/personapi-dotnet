@@ -1,0 +1,68 @@
+services:
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: sqlserver
+    environment:
+      - ACCEPT_EULA=Y
+      - SA_PASSWORD=Password123!
+      - MSSQL_PID=Developer
+    ports:
+      - "1433:1433"
+    volumes:
+      - sql_data:/var/opt/mssql
+      - ./sql-init:/sql-init
+    networks:
+      - appnet
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/localhost/1433' || exit 1"]
+      interval: 10s
+      timeout: 3s
+      retries: 20
+      start_period: 30s
+
+
+  db-init:
+    image: mcr.microsoft.com/mssql-tools:latest
+    container_name: db-init
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+    volumes:
+      - ./sql-init:/sql-init
+    networks:
+      - appnet
+    command: >
+      sh -c "
+      echo 'Waiting for SQL Server to be ready...' &&
+      sleep 15 &&
+      until /opt/mssql-tools/bin/sqlcmd -S sqlserver -U sa -P 'Password123!' -C -Q 'SELECT 1' 2>/dev/null; do
+        echo 'Waiting for SQL Server...';
+        sleep 2;
+      done &&
+      echo 'SQL Server is ready. Creating database...' &&
+      /opt/mssql-tools/bin/sqlcmd -S sqlserver -U sa -P 'Password123!' -C -i /sql-init/create-db.sql &&
+      echo 'Executing initialization script...' &&
+      /opt/mssql-tools/bin/sqlcmd -S sqlserver -U sa -P 'Password123!' -C -d arq_per_db -i /sql-init/init.sql &&
+      echo 'Database initialized successfully!'
+      "
+
+  webapp:
+    build:
+      context: ./personapi-dotnet
+      dockerfile: dockerfile
+    container_name: personapi
+    depends_on:
+      - db-init
+    ports:
+      - "8080:80"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ConnectionStrings__DefaultConnection=Server=sqlserver,1433;Database=arq_per_db;User ID=sa;Password=Password123!;TrustServerCertificate=True;
+    networks:
+      - appnet
+
+volumes:
+  sql_data:
+
+networks:
+  appnet:

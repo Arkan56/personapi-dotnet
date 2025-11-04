@@ -5,10 +5,17 @@ var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
+
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen();
+
+// Leer la cadena de conexión (desde appsettings o variables de entorno)
+var connectionString = builder.Configuration.GetConnectionString("DefaultConnection") 
+    ?? builder.Configuration.GetConnectionString("arq_per_db")
+    ?? builder.Configuration["ConnectionStrings:DefaultConnection"];
+
 builder.Services.AddDbContext<ArqPerDbContext>(options =>
-{
-    options.UseSqlServer(builder.Configuration.GetConnectionString("arq_per_db"));
-});
+    options.UseSqlServer(connectionString));
 
 var app = builder.Build();
 
@@ -26,5 +33,8 @@ app.UseAuthorization();
 app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}");
+
+app.UseSwagger();
+app.UseSwaggerUI(c => c.SwaggerEndpoint("/swagger/v1/swagger.json", "personapi_dotnet v1"));
 
 app.Run();
