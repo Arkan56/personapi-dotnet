@@ -1,0 +1,32 @@
+﻿@model List<personapi_dotnet.Models.Entities.Profesion>
+
+<h1>Profesiones</h1>
+<p>
+    <a asp-action="Create" class="btn btn-primary">Nueva Profesión</a>
+</p>
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Id</th>
+            <th>Nombre</th>
+            <th>Descripción</th>
+            <th>Acciones</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var profesion in Model)
+        {
+            <tr>
+                <td>@profesion.Id</td>
+                <td>@profesion.Nom</td>
+                <td>@profesion.Des</td>
+                <td>
+                    <a asp-action="Details" asp-route-id="@profesion.Id" class="btn btn-info btn-sm">Detalles</a>
+                    <a asp-action="Edit" asp-route-id="@profesion.Id" class="btn btn-warning btn-sm">Editar</a>
+                    <a asp-action="Delete" asp-route-id="@profesion.Id" class="btn btn-danger btn-sm">Eliminar</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

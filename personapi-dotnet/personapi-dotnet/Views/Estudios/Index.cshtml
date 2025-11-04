@@ -1,0 +1,35 @@
+﻿@model IEnumerable<personapi_dotnet.Models.Entities.Estudio>
+
+<h1>Estudios</h1>
+
+<p>
+    <a asp-action="Create" class="btn btn-primary">Nuevo Estudio</a>
+</p>
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Profesión</th>
+            <th>Persona</th>
+            <th>Universidad</th>
+            <th>Fecha</th>
+            <th>Acciones</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.IdProfNavigation.Nom</td>
+                <td>@item.CcPerNavigation.Nombre (@item.CcPer)</td>
+                <td>@item.Univer</td>
+                <td>@item.Fecha?.ToString("yyyy-MM-dd")</td>
+                <td>
+                    <a asp-action="Details" asp-route-idProf="@item.IdProf" asp-route-ccPer="@item.CcPer" class="btn btn-info btn-sm">Detalles</a>
+                    <a asp-action="Edit" asp-route-idProf="@item.IdProf" asp-route-ccPer="@item.CcPer" class="btn btn-warning btn-sm">Editar</a>
+                    <a asp-action="Delete" asp-route-idProf="@item.IdProf" asp-route-ccPer="@item.CcPer" class="btn btn-danger btn-sm">Eliminar</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

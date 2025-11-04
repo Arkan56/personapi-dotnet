@@ -1,0 +1,40 @@
+# Visual Studio / .NET
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Build results
+bin/
+obj/
+Debug/
+Release/
+out/
+
+# Configuración de entorno local
+appsettings.Development.json
+appsettings.Local.json
+
+# Logs y temporales
+*.log
+*.tmp
+*.bak
+
+# Archivos de sistema
+Thumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+ehthumbs.db
+
+# Publicaciones
+publish/
+wwwroot/lib/
+
+# Configuración de IDEs
+.idea/
+.vscode/
+
+# Archivos ocultos de GitHub o backup
+*.old
+*.orig
